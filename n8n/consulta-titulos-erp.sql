@@ -8,7 +8,7 @@ WITH p AS (
 x AS (
   SELECT t.id, t.empresa_id, t.filial_id, t.tipo_titulo_id,
          t.pessoa_cliente_fornecedor_id AS fornecedor_id,
-         coalesce(nullif(trim(pe.nome_fantasia), ''), trim(pe.nome)) AS fornecedor_nome,
+         coalesce(nullif(trim(pe.nome), ''), trim(pe.nome_fantasia)) AS fornecedor_nome,  -- sempre o nome; apelido só se não houver nome
          t.historico_receita_despesa_id AS historico_id,
          trim(h.descricao)              AS historico_erp,
          t.numero_titulo::text AS numero_titulo, t.data_emissao, t.data_vencimento, t.data_ultimo_pagamento, t.data_cancelamento,
