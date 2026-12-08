@@ -1,5 +1,9 @@
 <script setup lang="ts">
-useHead({ title: 'Relatórios · Controladoria Lojão' })
+useHead({
+  title: 'Relatórios · Controladoria Lojão',
+  // folha A4 em pé (o fechamento mensal usa paisagem; por isso a regra vai aqui e sai junto com a página)
+  style: [{ key: 'impressao', innerHTML: '@media print { @page { size: A4 portrait; margin: 0 } html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff } }' }],
+})
 
 // Relatório semanal e mensal de pagamentos, no modelo do "Resumo dos Pagamentos" do financeiro.
 // Regras: semana de segunda a domingo pelo vencimento; mês = semanas inteiras cuja quinta-feira
@@ -250,6 +254,7 @@ function imprimir() { window.print() }
         >
           {{ t === 'semanal' ? 'Semanal' : 'Mensal' }}
         </button>
+        <NuxtLink to="/fechamento" class="rounded-md px-3 py-1.5 font-medium text-neutro-texto hover:text-grafite">Fechamento mensal</NuxtLink>
       </div>
       <div class="flex items-center rounded-lg border border-neutro-linha bg-white">
         <button class="px-3 py-2 text-neutro-texto hover:text-grafite" aria-label="Anterior" @click="andar(-1)">‹</button>
@@ -530,9 +535,3 @@ function imprimir() { window.print() }
 }
 </style>
 
-<style>
-@media print {
-  @page { size: A4; margin: 0; }
-  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
-}
-</style>
