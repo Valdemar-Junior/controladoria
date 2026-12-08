@@ -9,7 +9,7 @@ interface Linha {
   projecao: boolean
   foto_semana: string | null
   titulo_id: number
-  numero_titulo: number | null
+  numero_titulo: string | null
   filial_id: number | null
   historico_id: number | null
   historico_erp: string
@@ -28,9 +28,11 @@ interface Linha {
 
 const supabase = useSupabaseClient()
 const FILIAIS: Record<number, string> = { 5: 'Assú', 6: 'Depósito', 9: 'Mossoró' }
-const NA_SEMANA: Situacao[] = ['pago', 'pago_antes', 'a_pagar', 'imprevisto', 'veio_adiado', 'sem_foto'] // conta como "desta semana" hoje
-const PREVISTO: Situacao[] = ['pago', 'pago_antes', 'a_pagar', 'cancelado', 'adiado'] // estava na foto desta semana
-const COMPARAVEL: Situacao[] = ['pago', 'pago_antes', 'a_pagar'] // na foto e ainda nesta semana: dá para medir diferença
+// "pago_antes" (já estava pago quando a foto saiu) fica fora do previsto e do pago da semana:
+// a foto compara com o que estava EM ABERTO, a mesma base do Relatório Contas a Pagar (Pendente) do ERP
+const NA_SEMANA: Situacao[] = ['pago', 'a_pagar', 'imprevisto', 'veio_adiado', 'sem_foto'] // conta como "desta semana" hoje
+const PREVISTO: Situacao[] = ['pago', 'a_pagar', 'cancelado', 'adiado'] // estava em aberto na foto desta semana
+const COMPARAVEL: Situacao[] = ['pago', 'a_pagar'] // na foto e ainda nesta semana: dá para medir diferença
 
 // ---------- datas (sempre 'AAAA-MM-DD', sem fuso) ----------
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -38,7 +40,6 @@ const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.ge
 function parse(s: string) { const [a, m, d] = s.split('-').map(Number); return new Date(a!, m! - 1, d!) }
 function addDias(s: string, n: number) { const d = parse(s); d.setDate(d.getDate() + n); return iso(d) }
 function segundaDe(s: string) { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d) }
-function dataPrevista(s: string) { const dia = parse(s).getDay(); return dia === 6 ? addDias(s, 2) : dia === 0 ? addDias(s, 1) : s }
 function diaCurto(s: string) { return parse(s).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) }
 function diaSemana(s: string) { return parse(s).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '') }
 function nomeMes(mes: string) {
@@ -60,24 +61,25 @@ const soma = <T,>(l: T[], f: (x: T) => number) => l.reduce((s, x) => s + f(x), 0
 // ---------- período ----------
 const hoje = iso(new Date())
 const modo = ref<'semana' | 'mes'>('semana')
-const semana = ref(segundaDe(dataPrevista(hoje))) // segunda-feira
-const mes = ref(dataPrevista(hoje).slice(0, 7))
+// semana de pagamento: segunda a domingo, pelo vencimento (na segunda paga-se tudo o que vence até o domingo)
+const semana = ref(segundaDe(hoje)) // segunda-feira
+const mes = ref(hoje.slice(0, 7))
 
 const periodo = computed(() => {
-  if (modo.value === 'semana') return { de: semana.value, ate: addDias(semana.value, 4) }
+  if (modo.value === 'semana') return { de: semana.value, ate: addDias(semana.value, 6) }
   const ini = `${mes.value}-01`
   const fim = parse(ini); fim.setMonth(fim.getMonth() + 1); fim.setDate(0)
   return { de: ini, ate: iso(fim) }
 })
 const rotuloPeriodo = computed(() => modo.value === 'semana'
-  ? `seg ${diaCurto(periodo.value.de)} → sex ${diaCurto(periodo.value.ate)}`
+  ? `seg ${diaCurto(periodo.value.de)} → dom ${diaCurto(periodo.value.ate)}`
   : nomeMes(mes.value))
 
 function andar(passo: number) {
   if (modo.value === 'semana') semana.value = addDias(semana.value, 7 * passo)
   else { const d = parse(`${mes.value}-01`); d.setMonth(d.getMonth() + passo); mes.value = iso(d).slice(0, 7) }
 }
-function voltarParaHoje() { semana.value = segundaDe(dataPrevista(hoje)); mes.value = dataPrevista(hoje).slice(0, 7) }
+function voltarParaHoje() { semana.value = segundaDe(hoje); mes.value = hoje.slice(0, 7) }
 function abrirSemana(s: string) { semana.value = s; modo.value = 'semana' }
 
 // ---------- carregar ----------
@@ -100,19 +102,14 @@ async function carregar() {
         : `Não foi possível carregar: ${error.message}`
       break
     }
-    todas.push(...(data as Linha[]).map((l) => {
-      const pago = Number(l.valor_pago ?? 0)
-      const pendente = Number(l.valor_pendente ?? 0)
-      // título ainda em aberto: "hoje" = o que já foi pago + o que falta (abatimento conta como desconto)
-      const emAberto = NA_SEMANA.includes(l.situacao) && pendente > 0
-      return {
-        ...l,
-        valor_foto: l.valor_foto === null ? null : Number(l.valor_foto),
-        valor_atual: emAberto ? pago + pendente : Number(l.valor_atual),
-        valor_pago: pago,
-        valor_pendente: pendente,
-      }
-    }))
+    // os valores já vêm prontos do banco: na foto = pendente; hoje = pago desde a foto + pendente
+    todas.push(...(data as Linha[]).map(l => ({
+      ...l,
+      valor_foto: l.valor_foto === null ? null : Number(l.valor_foto),
+      valor_atual: Number(l.valor_atual ?? 0),
+      valor_pago: Number(l.valor_pago ?? 0),
+      valor_pendente: Number(l.valor_pendente ?? 0),
+    })))
     if (data.length < 1000) break
   }
   linhas.value = todas
@@ -151,6 +148,8 @@ function resumo(lista: Linha[]) {
     cancelados: soma(lista.filter(l => l.situacao === 'cancelado'), l => l.valor_foto ?? 0),
     vieram: soma(lista.filter(l => l.situacao === 'veio_adiado'), l => l.valor_atual),
     semFoto: soma(lista.filter(l => l.situacao === 'sem_foto'), l => l.valor_atual),
+    pagoAntes: soma(lista.filter(l => l.situacao === 'pago_antes'), l => l.valor_pago),
+    qtdPagoAntes: lista.filter(l => l.situacao === 'pago_antes').length,
   }
   // conferência: previsto − saíram + entraram ± diferenças = pago + a pagar
   const esperado = r.previsto - r.adiados - r.cancelados + r.vieram + r.imprevistos + r.semFoto + r.acrescimos + r.descontos
@@ -170,7 +169,7 @@ const situacaoFoto = computed(() => {
 })
 
 // ---------- semana: dia a dia ----------
-const dias = computed(() => Array.from({ length: 5 }, (_, i) => addDias(semana.value, i)).map((d) => {
+const dias = computed(() => Array.from({ length: 7 }, (_, i) => addDias(semana.value, i)).map((d) => {
   const doDia = base.value.filter(l => l.data_ref === d)
   return {
     dia: d,
@@ -189,9 +188,9 @@ const semanasMes = computed(() => {
     const ls = porSemana.get(s)!
     const r = resumo(ls)
     const de = s < periodo.value.de ? periodo.value.de : s
-    const ate = addDias(s, 4) > periodo.value.ate ? periodo.value.ate : addDias(s, 4)
+    const ate = addDias(s, 6) > periodo.value.ate ? periodo.value.ate : addDias(s, 6)
     const foto = ls.find(l => l.foto_semana)
-    return { semana: s, de, ate, cortada: de !== s || ate !== addDias(s, 4), r, foto: foto ? (foto.projecao ? 'projecao' : 'propria') : 'sem' }
+    return { semana: s, de, ate, cortada: de !== s || ate !== addDias(s, 6), r, foto: foto ? (foto.projecao ? 'projecao' : 'propria') : 'sem' }
   })
 })
 
@@ -227,7 +226,7 @@ const titulos = computed(() => {
     const ok = {
       todos: true,
       a_pagar: NA_SEMANA.includes(l.situacao) && l.valor_pendente > 0,
-      pagos: NA_SEMANA.includes(l.situacao) && quitado(l),
+      pagos: (NA_SEMANA.includes(l.situacao) || l.situacao === 'pago_antes') && quitado(l),
       imprevistos: l.situacao === 'imprevisto',
       diferenca: Math.abs(diferenca(l)) >= 0.01,
       mudaram: ['adiado', 'cancelado', 'veio_adiado'].includes(l.situacao),
@@ -264,7 +263,7 @@ function rotuloSituacao(l: Linha) {
         <h1 class="text-2xl font-semibold">Previsão de pagamentos</h1>
         <p class="mt-1 max-w-3xl text-sm text-neutro-texto">
           Todo sábado às 23h a gente tira uma foto do que tem para pagar. Aqui você vê o que estava previsto, o que já foi pago,
-          o que apareceu depois e o que mudou de valor. Vencimento no sábado ou domingo conta na segunda.
+          o que apareceu depois e o que mudou de valor. A semana vai de segunda a domingo, pelo vencimento: na segunda paga-se tudo o que vence até o domingo.
         </p>
       </div>
     </div>
@@ -326,7 +325,10 @@ function rotuloSituacao(l: Linha) {
         <div class="rounded-xl border border-neutro-linha bg-white p-4">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">Previsto na foto</div>
           <div class="mt-1 text-2xl font-semibold tabular-nums">{{ compacto(total.previsto) }}</div>
-          <div class="mt-1 text-xs text-neutro-texto">{{ total.qtdPrevisto }} títulos</div>
+          <div class="mt-1 text-xs text-neutro-texto">{{ total.qtdPrevisto }} títulos em aberto na foto</div>
+          <div v-if="total.qtdPagoAntes" class="mt-1 text-xs text-neutro-texto">
+            fora: {{ compacto(total.pagoAntes) }} já pagos antes da foto ({{ total.qtdPagoAntes }})
+          </div>
         </div>
         <div class="rounded-xl border border-neutro-linha bg-white p-4">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">Pago</div>
@@ -393,7 +395,7 @@ function rotuloSituacao(l: Linha) {
               <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#b7d3f6]" />A pagar</span>
             </div>
           </div>
-          <div class="grid grid-cols-5 gap-3">
+          <div class="grid grid-cols-7 gap-2">
             <div v-for="d in dias" :key="d.dia" class="flex flex-col">
               <div class="flex h-48 items-end justify-center gap-1 border-b border-neutro-linha">
                 <span class="w-1/3 max-w-8 rounded-t bg-slate-300" :style="{ height: `${(d.previsto / maxDia) * 100}%` }" :title="`Previsto: ${brl.format(d.previsto)}`" />
@@ -405,7 +407,6 @@ function rotuloSituacao(l: Linha) {
               <div class="mt-2 text-center text-xs">
                 <div class="font-semibold" :class="d.dia === hoje ? 'text-lojao' : ''">{{ diaSemana(d.dia) }} {{ diaCurto(d.dia) }}</div>
                 <div class="tabular-nums text-neutro-texto">{{ compacto(d.pago + d.aPagar) }}</div>
-                <div v-if="d.dia === semana" class="text-[11px] text-neutro-texto">+ sáb e dom</div>
               </div>
             </div>
           </div>

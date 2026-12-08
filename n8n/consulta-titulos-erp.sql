@@ -11,7 +11,7 @@ x AS (
          coalesce(nullif(trim(pe.nome_fantasia), ''), trim(pe.nome)) AS fornecedor_nome,
          t.historico_receita_despesa_id AS historico_id,
          trim(h.descricao)              AS historico_erp,
-         t.numero_titulo, t.data_emissao, t.data_vencimento, t.data_ultimo_pagamento, t.data_cancelamento,
+         t.numero_titulo::text AS numero_titulo, t.data_emissao, t.data_vencimento, t.data_ultimo_pagamento, t.data_cancelamento,
          t.valor_nominal, t.valor_pago, t.valor_pendente, t.observacao,
          t.updated_at                   AS erp_updated_at
     FROM lojaomoveis.titulos t
