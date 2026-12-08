@@ -129,7 +129,8 @@ function top3(gs: Grupo[], chave: (g: Grupo) => number) {
   const resto = ord.slice(3)
   if (!resto.length) return ord
   return [...ord.slice(0, 3), {
-    nome: `Demais (${resto.reduce((s, g) => s + g.qtd, 0)} títulos)`,
+    // os demais grupos, listados na mesma linha
+    nome: `Demais (${resto.reduce((s, g) => s + g.qtd, 0)} títulos): ${resto.map(g => g.nome).join(', ')}`,
     qtd: resto.reduce((s, g) => s + g.qtd, 0),
     previsto: soma(resto, g => g.previsto),
     pago: soma(resto, g => g.pago),
