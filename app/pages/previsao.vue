@@ -205,6 +205,7 @@ const porGrupo = computed(() => {
 
 // ---------- títulos ----------
 const ABAS = [
+  { id: 'todos', rotulo: 'Todos' },
   { id: 'previsto', rotulo: 'Previsto' },
   { id: 'pagos', rotulo: 'Pago geral' },
   { id: 'imprevistos', rotulo: 'Imprevisto' },
@@ -213,7 +214,7 @@ const ABAS = [
   { id: 'mudaram', rotulo: 'Adiados / cancelados / antecipados' },
 ] as const
 type Aba = typeof ABAS[number]['id']
-const aba = ref<Aba>('previsto')
+const aba = ref<Aba>('todos')
 
 // dentro de "Diferenças de valor": variação acima ou até 10%, acréscimo (▲) ou desconto (▼)
 const pctDiferenca = (l: Linha) => (l.valor_foto ? Math.abs(diferenca(l)) / l.valor_foto : 0)
@@ -227,6 +228,7 @@ const faixa = ref<'todas' | typeof FAIXAS[number]['id']>('todas')
 
 function naAba(l: Linha, a: Aba) {
   switch (a) {
+    case 'todos': return true
     case 'previsto': return PREVISTO.includes(l.situacao)
     case 'pagos': return NA_SEMANA.includes(l.situacao) && quitado(l)
     case 'imprevistos': return l.situacao === 'imprevisto'
