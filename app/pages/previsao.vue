@@ -49,10 +49,8 @@ function nomeMes(mes: string) {
 
 // ---------- números ----------
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+// valor sempre completo, com centavos (o financeiro confere contra o relatório do ERP)
 function compacto(v: number) {
-  const a = Math.abs(v)
-  if (a >= 1e6) return `R$ ${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} mi`
-  if (a >= 1e4) return `R$ ${(v / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
   return brl.format(v)
 }
 const pctTxt = (v: number) => `${(v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
