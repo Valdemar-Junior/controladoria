@@ -17,6 +17,7 @@ interface Linha {
   filial_id: number | null
   historico_erp: string
   grupo: string | null
+  categoria: string | null
   fornecedor_nome: string | null
   venc_foto: string | null
   venc_atual: string | null
@@ -111,13 +112,14 @@ const NA_SEMANA: Situacao[] = ['pago', 'a_pagar', 'imprevisto', 'veio_adiado', '
 const NAO_PREVISTO: Situacao[] = ['imprevisto', 'veio_adiado', 'sem_foto']
 const MUDANCAS: Situacao[] = ['adiado', 'cancelado', 'veio_adiado', 'pago_antes']
 
-interface Grupo { nome: string, qtd: number, previsto: number, pago: number, diferenca: number }
+interface Grupo { nome: string, qtd: number, previsto: number, pago: number, diferenca: number, tipos: Set<string> }
 function agrupar(ls: Linha[], valor: (l: Linha) => { previsto: number, pago: number }, nome: (l: Linha) => string) {
   const m = new Map<string, Grupo>()
   for (const l of ls) {
     const k = nome(l)
-    const g = m.get(k) ?? { nome: k, qtd: 0, previsto: 0, pago: 0, diferenca: 0 }
+    const g = m.get(k) ?? { nome: k, qtd: 0, previsto: 0, pago: 0, diferenca: 0, tipos: new Set<string>() }
     const v = valor(l)
+    g.tipos.add(l.categoria ?? l.historico_erp)
     g.qtd++; g.previsto += v.previsto; g.pago += v.pago; g.diferenca += v.pago - v.previsto
     m.set(k, g)
   }
@@ -129,12 +131,13 @@ function top3(gs: Grupo[], chave: (g: Grupo) => number) {
   const resto = ord.slice(3)
   if (!resto.length) return ord
   return [...ord.slice(0, 3), {
-    // os demais grupos, listados na mesma linha
-    nome: `Demais (${resto.reduce((s, g) => s + g.qtd, 0)} títulos): ${resto.map(g => g.nome).join(', ')}`,
+    // tipos de despesa (categoria) dos demais, sem repetir, na mesma linha
+    nome: `Demais (${resto.reduce((s, g) => s + g.qtd, 0)} títulos): ${[...new Set(resto.flatMap(g => [...g.tipos]))].sort((a, b) => a.localeCompare(b, 'pt-BR')).join(', ')}`,
     qtd: resto.reduce((s, g) => s + g.qtd, 0),
     previsto: soma(resto, g => g.previsto),
     pago: soma(resto, g => g.pago),
     diferenca: soma(resto, g => g.diferenca),
+    tipos: new Set<string>(),
   }]
 }
 const tipoDespesa = (l: Linha) => l.historico_erp
