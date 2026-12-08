@@ -5,6 +5,7 @@ const user = useSupabaseUser()
 const menu = [
   { para: '/', rotulo: 'Início' },
   { para: '/previsao', rotulo: 'Previsão de pagamentos' },
+  { para: '/relatorios', rotulo: 'Relatórios' },
   { para: '/despesas', rotulo: 'Despesas' },
   { para: '/classificacao', rotulo: 'Classificação de despesas' },
 ]
@@ -17,7 +18,7 @@ async function sair() {
 
 <template>
   <div class="min-h-dvh font-sans text-grafite">
-    <header class="flex items-center justify-between gap-6 border-b border-neutro-linha bg-white px-6 py-3">
+    <header class="flex items-center print:hidden justify-between gap-6 border-b border-neutro-linha bg-white px-6 py-3">
       <div class="flex items-center gap-8">
         <NuxtLink to="/" class="font-semibold"><span class="text-lojao">Controladoria</span> Lojão</NuxtLink>
         <nav class="flex gap-1 text-sm">
@@ -39,7 +40,7 @@ async function sair() {
         </button>
       </div>
     </header>
-    <main class="p-6">
+    <main class="p-6 print:p-0">
       <slot />
     </main>
   </div>
