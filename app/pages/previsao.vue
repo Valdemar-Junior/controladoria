@@ -205,14 +205,38 @@ const porGrupo = computed(() => {
 
 // ---------- títulos ----------
 const ABAS = [
-  { id: 'todos', rotulo: 'Todos' },
-  { id: 'a_pagar', rotulo: 'A pagar' },
-  { id: 'pagos', rotulo: 'Pagos' },
-  { id: 'imprevistos', rotulo: 'Imprevistos' },
-  { id: 'diferenca', rotulo: 'Com diferença' },
-  { id: 'mudaram', rotulo: 'Adiados e cancelados' },
+  { id: 'previsto', rotulo: 'Previsto' },
+  { id: 'pagos', rotulo: 'Pago geral' },
+  { id: 'imprevistos', rotulo: 'Imprevisto' },
+  { id: 'diferenca', rotulo: 'Diferenças de valor' },
+  { id: 'a_pagar', rotulo: 'Em aberto' },
+  { id: 'mudaram', rotulo: 'Adiados / cancelados / antecipados' },
 ] as const
-const aba = ref<typeof ABAS[number]['id']>('todos')
+type Aba = typeof ABAS[number]['id']
+const aba = ref<Aba>('previsto')
+
+// dentro de "Diferenças de valor": variação acima ou até 10%, acréscimo (▲) ou desconto (▼)
+const pctDiferenca = (l: Linha) => (l.valor_foto ? Math.abs(diferenca(l)) / l.valor_foto : 0)
+const FAIXAS = [
+  { id: 'acima_mais', grupo: 'Acima de 10%', rotulo: '▲ Acréscimo', teste: (l: Linha) => diferenca(l) > 0 && pctDiferenca(l) > 0.1 },
+  { id: 'acima_menos', grupo: 'Acima de 10%', rotulo: '▼ Desconto', teste: (l: Linha) => diferenca(l) < 0 && pctDiferenca(l) > 0.1 },
+  { id: 'ate_mais', grupo: 'Até 10%', rotulo: '▲ Acréscimo', teste: (l: Linha) => diferenca(l) > 0 && pctDiferenca(l) <= 0.1 },
+  { id: 'ate_menos', grupo: 'Até 10%', rotulo: '▼ Desconto', teste: (l: Linha) => diferenca(l) < 0 && pctDiferenca(l) <= 0.1 },
+] as const
+const faixa = ref<'todas' | typeof FAIXAS[number]['id']>('todas')
+
+function naAba(l: Linha, a: Aba) {
+  switch (a) {
+    case 'previsto': return PREVISTO.includes(l.situacao)
+    case 'pagos': return NA_SEMANA.includes(l.situacao) && quitado(l)
+    case 'imprevistos': return l.situacao === 'imprevisto'
+    case 'diferenca': return Math.abs(diferenca(l)) >= 0.01
+    case 'a_pagar': return NA_SEMANA.includes(l.situacao) && l.valor_pendente > 0
+    case 'mudaram': return ['adiado', 'cancelado', 'veio_adiado', 'pago_antes'].includes(l.situacao)
+  }
+}
+const contagemAbas = computed(() => Object.fromEntries(ABAS.map(a => [a.id, base.value.filter(l => naAba(l, a.id)).length])) as Record<Aba, number>)
+const contagemFaixas = computed(() => Object.fromEntries(FAIXAS.map(f => [f.id, base.value.filter(l => Math.abs(diferenca(l)) >= 0.01 && f.teste(l)).length])) as Record<string, number>)
 const busca = ref('')
 const aberto = ref<string | null>(null)
 const limite = ref(200)
@@ -221,20 +245,14 @@ function normalizar(s: string) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '
 const titulos = computed(() => {
   const termo = normalizar(busca.value.trim())
   return base.value.filter((l) => {
-    const ok = {
-      todos: true,
-      a_pagar: NA_SEMANA.includes(l.situacao) && l.valor_pendente > 0,
-      pagos: (NA_SEMANA.includes(l.situacao) || l.situacao === 'pago_antes') && quitado(l),
-      imprevistos: l.situacao === 'imprevisto',
-      diferenca: Math.abs(diferenca(l)) >= 0.01,
-      mudaram: ['adiado', 'cancelado', 'veio_adiado'].includes(l.situacao),
-    }[aba.value]
-    if (!ok) return false
+    if (!naAba(l, aba.value)) return false
+    if (aba.value === 'diferenca' && faixa.value !== 'todas' && !FAIXAS.find(f => f.id === faixa.value)!.teste(l)) return false
     if (!termo) return true
     return normalizar([l.fornecedor_nome, l.historico_erp, l.grupo, l.categoria, l.numero_titulo].join(' ')).includes(termo)
   })
 })
-watch([aba, busca, periodo, filial], () => { limite.value = 200; aberto.value = null })
+watch([aba, faixa, busca, periodo, filial], () => { limite.value = 200; aberto.value = null })
+watch(aba, () => { faixa.value = 'todas' })
 
 const SITUACAO: Record<Situacao, { rotulo: string, classe: string }> = {
   pago: { rotulo: '✓ Pago', classe: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
@@ -477,7 +495,7 @@ function rotuloSituacao(l: Linha) {
               :class="aba === a.id ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-grafite'"
               @click="aba = a.id"
             >
-              {{ a.rotulo }}
+              {{ a.rotulo }} <span class="tabular-nums opacity-70">{{ contagemAbas[a.id] }}</span>
             </button>
           </div>
           <input
@@ -486,6 +504,30 @@ function rotuloSituacao(l: Linha) {
             placeholder="Buscar fornecedor, histórico, nº…"
             class="ml-auto min-w-56 rounded-lg border border-neutro-linha px-3 py-1.5 text-sm outline-none focus:border-lojao"
           >
+        </div>
+        <div v-if="aba === 'diferenca'" class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutro-linha bg-slate-50/60 px-5 py-3 text-sm">
+          <button
+            class="rounded-md px-2.5 py-1 font-medium"
+            :class="faixa === 'todas' ? 'bg-white text-grafite ring-1 ring-neutro-linha' : 'text-neutro-texto hover:text-grafite'"
+            @click="faixa = 'todas'"
+          >
+            Todas <span class="tabular-nums opacity-70">{{ contagemAbas.diferenca }}</span>
+          </button>
+          <div v-for="g in ['Acima de 10%', 'Até 10%']" :key="g" class="flex items-center gap-1">
+            <span class="mr-1 text-xs font-semibold uppercase tracking-wide text-neutro-texto">{{ g }}</span>
+            <button
+              v-for="f in FAIXAS.filter(x => x.grupo === g)"
+              :key="f.id"
+              class="rounded-md px-2.5 py-1 font-medium"
+              :class="[
+                faixa === f.id ? 'bg-white ring-1 ring-neutro-linha' : 'hover:bg-white',
+                f.rotulo.startsWith('▲') ? 'text-lojao-escuro' : 'text-emerald-700',
+              ]"
+              @click="faixa = f.id"
+            >
+              {{ f.rotulo }} <span class="tabular-nums opacity-70">{{ contagemFaixas[f.id] }}</span>
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
