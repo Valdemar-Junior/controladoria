@@ -443,7 +443,7 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
                 <template v-if="expandidos.has(g.nome)">
                   <tr v-for="c in g.cats" :key="c.nome" class="text-neutro-texto">
                     <td class="sticky left-0 bg-white py-1.5 pl-11 pr-5">
-                      <button class="text-left hover:text-lojao hover:underline" title="Ver os títulos de todos os meses" @click="abrirDetalhe(g.nome, c.nome)">{{ c.nome }}</button>
+                      <button class="text-left hover:text-lojao hover:underline" title="Ver os títulos do mês selecionado" @click="abrirDetalhe(g.nome, c.nome, mesSelecionado)">{{ c.nome }}</button>
                     </td>
                     <td v-for="(v, i) in c.valores" :key="i" class="px-3 py-1.5 text-right" :class="meses[i] === mesSelecionado ? 'bg-[#cde2fb]/40' : ''">
                       <button v-if="v" class="hover:text-lojao hover:underline" title="Ver os títulos deste mês" @click="abrirDetalhe(g.nome, c.nome, meses[i])">{{ compacto(v) }}</button>
