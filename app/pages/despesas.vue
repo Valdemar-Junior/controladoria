@@ -167,6 +167,64 @@ const tabela = computed(() => {
 })
 const totaisTabela = computed(() => meses.value.map(m => soma(base.value.filter(l => l.mes === m))))
 
+// ---------- detalhe: títulos que formam um valor da tabela ----------
+interface Titulo {
+  id: number
+  numero_titulo: string | null
+  fornecedor_nome: string | null
+  historico_id: number | null
+  filial_id: number | null
+  data_vencimento: string
+  data_ultimo_pagamento: string | null
+  valor_pago: number
+  observacao: string | null
+}
+const detalhe = ref<{ titulo: string, periodo: string, esperado: number, itens: Titulo[], carregando: boolean, erro: string } | null>(null)
+const nomeHistorico = computed(() => new Map(linhas.value.map(l => [l.historico_id, l.historico_erp])))
+const fimDoMes = (mes: string) => { const [a, m] = mes.split('-').map(Number); return new Date(a!, m!, 0).toISOString().slice(0, 10) }
+const dataBr = (s: string | null) => (s ? s.split('-').reverse().join('/') : '—')
+
+// grupo e categoria como aparecem na tabela; mes = um mês ('AAAA-MM-01') ou todos os meses da tabela
+async function abrirDetalhe(grupo: string, categoria: string, mes?: string) {
+  const doGrupo = base.value.filter(l => grupoDe(l) === grupo && (l.categoria ?? l.historico_erp) === categoria && (!mes || l.mes === mes))
+  const ids = [...new Set(doGrupo.map(l => l.historico_id).filter((x): x is number => x !== null))]
+  const de = mes ?? meses.value[0]!
+  const hoje = new Date().toISOString().slice(0, 10)
+  const ateMes = fimDoMes((mes ?? meses.value.at(-1)!).slice(0, 7))
+  const ate = ateMes < hoje ? ateMes : hoje
+  detalhe.value = {
+    titulo: `${grupo} › ${categoria}`,
+    periodo: mes ? nomeMes(mes, 'longo') : `${nomeMes(meses.value[0]!, 'longo')} a ${nomeMes(meses.value.at(-1)!, 'longo')}`,
+    esperado: soma(doGrupo),
+    itens: [],
+    carregando: true,
+    erro: '',
+  }
+  if (!ids.length) { detalhe.value.carregando = false; return }
+  // mesma base da tela: quitado, vencimento no período e até hoje, sem cancelados
+  const itens: Titulo[] = []
+  for (let i = 0; ; i += 1000) {
+    let q = supabase.from('titulos_pagar')
+      .select('id, numero_titulo::text, fornecedor_nome, historico_id, filial_id, data_vencimento, data_ultimo_pagamento, valor_pago, observacao')
+      .in('historico_id', ids)
+      .is('data_cancelamento', null)
+      .gt('valor_pago', 0)
+      .gte('data_vencimento', de)
+      .lte('data_vencimento', ate)
+    if (filial.value) q = q.eq('filial_id', filial.value)
+    const { data, error } = await q.order('data_vencimento').order('id').range(i, i + 999)
+    if (error) { detalhe.value.erro = `Não foi possível carregar: ${error.message}`; break }
+    itens.push(...(data as Titulo[]).map(t => ({ ...t, valor_pago: Number(t.valor_pago) })))
+    if (data.length < 1000) break
+  }
+  detalhe.value.itens = itens
+  detalhe.value.carregando = false
+}
+const totalDetalhe = computed(() => (detalhe.value?.itens ?? []).reduce((t, i) => t + i.valor_pago, 0))
+function fecharDetalhe(e: KeyboardEvent) { if (e.key === 'Escape') detalhe.value = null }
+onMounted(() => window.addEventListener('keydown', fecharDetalhe))
+onBeforeUnmount(() => window.removeEventListener('keydown', fecharDetalhe))
+
 // ---------- tooltip ----------
 const dica = ref<{ x: number, y: number, titulo: string, linhas: string[] } | null>(null)
 function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
@@ -298,9 +356,10 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
           <ul v-else class="space-y-2">
             <li v-for="c in categoriasGrupo" :key="c.nome">
               <div
-                class="grid grid-cols-[11rem_1fr_6.5rem] items-center gap-3 px-1 text-sm"
-                @mousemove="mostrarDica($event, c.nome, [brl.format(c.total), `${pct(c.total, totalGrupoAberto)} do grupo`])"
+                class="grid cursor-pointer grid-cols-[11rem_1fr_6.5rem] items-center gap-3 rounded-md px-1 text-sm hover:bg-slate-50"
+                @mousemove="mostrarDica($event, c.nome, [brl.format(c.total), `${pct(c.total, totalGrupoAberto)} do grupo`, 'clique para ver os títulos'])"
                 @mouseleave="dica = null"
+                @click="dica = null; abrirDetalhe(grupoAberto!, c.nome, mesSelecionado)"
               >
                 <span class="truncate font-medium">{{ c.nome }}</span>
                 <span class="h-5"><span class="block h-full rounded-r bg-[#2a78d6]" :style="{ width: `${Math.max((c.total / (categoriasGrupo[0]?.total || 1)) * 100, 0.5)}%` }" /></span>
@@ -383,9 +442,12 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
                 </tr>
                 <template v-if="expandidos.has(g.nome)">
                   <tr v-for="c in g.cats" :key="c.nome" class="text-neutro-texto">
-                    <td class="sticky left-0 bg-white py-1.5 pl-11 pr-5">{{ c.nome }}</td>
+                    <td class="sticky left-0 bg-white py-1.5 pl-11 pr-5">
+                      <button class="text-left hover:text-lojao hover:underline" title="Ver os títulos de todos os meses" @click="abrirDetalhe(g.nome, c.nome)">{{ c.nome }}</button>
+                    </td>
                     <td v-for="(v, i) in c.valores" :key="i" class="px-3 py-1.5 text-right" :class="meses[i] === mesSelecionado ? 'bg-[#cde2fb]/40' : ''">
-                      {{ v ? compacto(v) : '—' }}
+                      <button v-if="v" class="hover:text-lojao hover:underline" title="Ver os títulos deste mês" @click="abrirDetalhe(g.nome, c.nome, meses[i])">{{ compacto(v) }}</button>
+                      <template v-else>—</template>
                     </td>
                     <td class="px-5 py-1.5 text-right">{{ compacto(c.total) }}</td>
                   </tr>
@@ -405,6 +467,52 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
         </div>
       </section>
     </template>
+
+    <!-- detalhe: títulos que formam o valor -->
+    <div v-if="detalhe" class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-12" @click.self="detalhe = null">
+      <div class="w-full max-w-5xl rounded-2xl bg-white shadow-xl">
+        <div class="flex items-start justify-between gap-4 border-b border-neutro-linha px-6 py-4">
+          <div>
+            <h2 class="text-lg font-semibold">{{ detalhe.titulo }}</h2>
+            <p class="text-sm text-neutro-texto">
+              {{ detalhe.periodo }}<span v-if="filial"> · {{ FILIAIS[filial] }}</span>
+              <template v-if="!detalhe.carregando"> · {{ detalhe.itens.length }} títulos · <strong class="text-grafite">{{ brl.format(totalDetalhe) }}</strong></template>
+            </p>
+          </div>
+          <button class="rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-slate-100" @click="detalhe = null">Fechar</button>
+        </div>
+        <p v-if="detalhe.erro" class="m-6 rounded-lg bg-lojao-claro px-4 py-3 text-sm text-lojao-escuro">{{ detalhe.erro }}</p>
+        <div v-else-if="detalhe.carregando" class="px-6 py-12 text-center text-neutro-texto">Carregando…</div>
+        <div v-else class="max-h-[70vh] overflow-y-auto">
+          <table class="w-full text-sm">
+            <thead class="sticky top-0 bg-slate-50 text-left text-xs uppercase tracking-wide text-neutro-texto">
+              <tr>
+                <th class="px-6 py-2 font-medium">Vencimento</th>
+                <th class="px-3 py-2 font-medium">Fornecedor / histórico</th>
+                <th class="px-3 py-2 font-medium">Filial</th>
+                <th class="px-3 py-2 font-medium">Nº título</th>
+                <th class="px-3 py-2 font-medium">Pago em</th>
+                <th class="px-6 py-2 text-right font-medium">Valor pago</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutro-linha">
+              <tr v-if="!detalhe.itens.length"><td colspan="6" class="px-6 py-8 text-center text-neutro-texto">Nenhum título.</td></tr>
+              <tr v-for="t in detalhe.itens" :key="t.id" class="align-top hover:bg-slate-50">
+                <td class="whitespace-nowrap px-6 py-2">{{ dataBr(t.data_vencimento) }}</td>
+                <td class="px-3 py-2">
+                  <div class="font-medium">{{ t.fornecedor_nome ?? '—' }}</div>
+                  <div class="text-xs text-neutro-texto">{{ nomeHistorico.get(t.historico_id) ?? `Histórico ${t.historico_id}` }}<span v-if="t.observacao"> · {{ t.observacao }}</span></div>
+                </td>
+                <td class="whitespace-nowrap px-3 py-2">{{ t.filial_id ? (FILIAIS[t.filial_id] ?? t.filial_id) : '—' }}</td>
+                <td class="whitespace-nowrap px-3 py-2 font-mono text-xs">{{ t.numero_titulo ?? '—' }}</td>
+                <td class="whitespace-nowrap px-3 py-2">{{ dataBr(t.data_ultimo_pagamento) }}</td>
+                <td class="whitespace-nowrap px-6 py-2 text-right tabular-nums">{{ brl.format(t.valor_pago) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
 
     <!-- tooltip -->
     <div
