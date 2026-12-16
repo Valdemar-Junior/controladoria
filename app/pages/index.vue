@@ -1,3 +1,8 @@
+<script setup lang="ts">
+// A tela inicial do sistema é Despesas
+definePageMeta({ redirect: '/despesas' })
+</script>
+
 <template>
-  <p class="text-neutro-texto">Você entrou. Aqui vai ficar a tela dos títulos.</p>
+  <div />
 </template>

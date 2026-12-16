@@ -13,7 +13,7 @@ const erro = ref('')
 
 // Já logado? Vai direto para o sistema.
 watchEffect(() => {
-  if (user.value) navigateTo('/')
+  if (user.value) navigateTo('/despesas')
 })
 
 const mensagens: Record<string, string> = {
@@ -35,7 +35,7 @@ async function entrar() {
       ?? 'Não foi possível entrar agora. Verifique sua conexão e tente de novo.'
     return
   }
-  await navigateTo('/')
+  await navigateTo('/despesas')
 }
 </script>
 

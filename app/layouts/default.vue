@@ -3,7 +3,6 @@ const supabase = useSupabaseClient()
 const user = useSupabaseUser()
 
 const menu = [
-  { para: '/', rotulo: 'Início' },
   { para: '/previsao', rotulo: 'Previsão de pagamentos' },
   { para: '/relatorios', rotulo: 'Relatórios' },
   { para: '/despesas', rotulo: 'Despesas' },
@@ -29,7 +28,7 @@ async function sair() {
   <div class="min-h-dvh font-sans text-tinta">
     <header class="flex items-center print:hidden justify-between gap-6 border-b border-neutro-linha bg-superficie px-6 py-3">
       <div class="flex items-center gap-8">
-        <NuxtLink to="/" class="font-semibold"><span class="text-lojao">Controladoria</span> Lojão</NuxtLink>
+        <NuxtLink to="/despesas" class="font-semibold"><span class="text-lojao">Controladoria</span> Lojão</NuxtLink>
         <nav class="flex gap-1 text-sm">
           <NuxtLink
             v-for="item in menu"
