@@ -244,21 +244,21 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-sm">
-        <select v-model="mesSelecionado" class="rounded-lg border border-neutro-linha bg-white px-3 py-2 outline-none focus:border-lojao">
+        <select v-model="mesSelecionado" class="rounded-lg border border-neutro-linha bg-superficie px-3 py-2 outline-none focus:border-lojao">
           <option v-for="m in meses" :key="m" :value="m">{{ nomeMes(m, 'longo') }}</option>
         </select>
-        <div class="flex rounded-lg border border-neutro-linha bg-white p-0.5">
+        <div class="flex rounded-lg border border-neutro-linha bg-superficie p-0.5">
           <button
             v-for="(nome, id) in { 0: 'Todas', ...FILIAIS }"
             :key="id"
             class="rounded-md px-3 py-1.5 font-medium"
-            :class="filial === Number(id) ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-grafite'"
+            :class="filial === Number(id) ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-tinta'"
             @click="filial = Number(id)"
           >
             {{ nome }}
           </button>
         </div>
-        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-neutro-linha bg-white px-3 py-2">
+        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-neutro-linha bg-superficie px-3 py-2">
           <input v-model="incluirCompras" type="checkbox" class="accent-lojao">
           Incluir compras de mercadoria
         </label>
@@ -267,9 +267,9 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
 
     <p v-if="erro" class="mb-4 rounded-lg bg-lojao-claro px-4 py-3 text-sm text-lojao-escuro">{{ erro }}</p>
 
-    <div v-if="carregando" class="rounded-xl border border-neutro-linha bg-white px-4 py-16 text-center text-neutro-texto">Carregando…</div>
+    <div v-if="carregando" class="rounded-xl border border-neutro-linha bg-superficie px-4 py-16 text-center text-neutro-texto">Carregando…</div>
 
-    <div v-else-if="!erro && !meses.length" class="rounded-xl border border-neutro-linha bg-white px-6 py-16 text-center">
+    <div v-else-if="!erro && !meses.length" class="rounded-xl border border-neutro-linha bg-superficie px-6 py-16 text-center">
       <p class="font-medium">Ainda não há títulos copiados do ERP.</p>
       <p class="mt-1 text-sm text-neutro-texto">Execute no n8n o fluxo “Controladoria · Copiar contas a pagar do ERP para o Supabase”.</p>
     </div>
@@ -290,7 +290,7 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
 
       <!-- KPIs -->
       <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl border border-neutro-linha bg-white p-5 lg:col-span-2">
+        <div class="rounded-xl border border-neutro-linha bg-superficie p-5 lg:col-span-2">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">
             Total de {{ nomeMes(mesSelecionado, 'longo') }}{{ filial ? ` · ${FILIAIS[filial]}` : '' }}
           </div>
@@ -302,12 +302,12 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
             em relação a {{ nomeMes(mesAnterior, 'longo') }}
           </div>
         </div>
-        <div class="rounded-xl border border-neutro-linha bg-white p-5">
+        <div class="rounded-xl border border-neutro-linha bg-superficie p-5">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">Títulos pagos</div>
           <div class="mt-1 text-2xl font-semibold tabular-nums">{{ kpi.qtd.toLocaleString('pt-BR') }}</div>
           <div class="mt-1 text-xs text-neutro-texto">média de {{ compacto(kpi.qtd ? kpi.total / kpi.qtd : 0) }} por título</div>
         </div>
-        <div class="rounded-xl border border-neutro-linha bg-white p-5">
+        <div class="rounded-xl border border-neutro-linha bg-superficie p-5">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">
             {{ kpi.jurosDescontos >= 0 ? 'Juros pagos' : 'Descontos obtidos' }}
           </div>
@@ -318,7 +318,7 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
 
       <div class="mb-4 grid gap-4 lg:grid-cols-5">
         <!-- ranking de grupos -->
-        <section class="rounded-xl border border-neutro-linha bg-white p-5 lg:col-span-3">
+        <section class="rounded-xl border border-neutro-linha bg-superficie p-5 lg:col-span-3">
           <div class="mb-4 flex items-baseline justify-between">
             <h2 class="font-semibold">
               <template v-if="!grupoAberto">Para onde foi o dinheiro</template>
@@ -377,7 +377,7 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
         </section>
 
         <!-- evolução mensal -->
-        <section class="flex flex-col rounded-xl border border-neutro-linha bg-white p-5 lg:col-span-2">
+        <section class="flex flex-col rounded-xl border border-neutro-linha bg-superficie p-5 lg:col-span-2">
           <div class="mb-4 flex items-baseline justify-between">
             <h2 class="font-semibold">Mês a mês<span v-if="grupoAberto" class="font-normal text-neutro-texto"> · {{ grupoAberto }}</span></h2>
             <span class="text-xs text-neutro-texto">clique num mês</span>
@@ -408,7 +408,7 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
       </div>
 
       <!-- tabela no formato da planilha -->
-      <section class="overflow-hidden rounded-xl border border-neutro-linha bg-white">
+      <section class="overflow-hidden rounded-xl border border-neutro-linha bg-superficie">
         <div class="flex items-baseline justify-between px-5 py-4">
           <h2 class="font-semibold">Despesas mensais</h2>
           <span class="text-xs text-neutro-texto">clique num grupo para ver as categorias</span>
@@ -422,7 +422,7 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
                   v-for="m in meses"
                   :key="m"
                   class="px-3 py-2.5 text-right font-medium"
-                  :class="m === mesSelecionado ? 'text-grafite' : ''"
+                  :class="m === mesSelecionado ? 'text-tinta' : ''"
                 >
                   {{ nomeMes(m) }}
                 </th>
@@ -432,7 +432,7 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
             <tbody>
               <template v-for="g in tabela" :key="g.nome">
                 <tr class="cursor-pointer border-t border-neutro-linha hover:bg-slate-50" @click="alternar(g.nome)">
-                  <td class="sticky left-0 bg-white px-5 py-2 font-semibold" :class="g.nome === SEM_CLASSIFICACAO ? 'text-amber-800' : ''">
+                  <td class="sticky left-0 bg-superficie px-5 py-2 font-semibold" :class="g.nome === SEM_CLASSIFICACAO ? 'text-amber-800' : ''">
                     <span class="inline-block w-4 text-neutro-texto">{{ expandidos.has(g.nome) ? '▾' : '▸' }}</span>{{ g.nome }}
                   </td>
                   <td v-for="(v, i) in g.valores" :key="i" class="px-3 py-2 text-right" :class="meses[i] === mesSelecionado ? 'bg-[#cde2fb]/40 font-semibold' : ''">
@@ -442,7 +442,7 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
                 </tr>
                 <template v-if="expandidos.has(g.nome)">
                   <tr v-for="c in g.cats" :key="c.nome" class="text-neutro-texto">
-                    <td class="sticky left-0 bg-white py-1.5 pl-11 pr-5">
+                    <td class="sticky left-0 bg-superficie py-1.5 pl-11 pr-5">
                       <button class="text-left hover:text-lojao hover:underline" title="Ver os títulos do mês selecionado" @click="abrirDetalhe(g.nome, c.nome, mesSelecionado)">{{ c.nome }}</button>
                     </td>
                     <td v-for="(v, i) in c.valores" :key="i" class="px-3 py-1.5 text-right" :class="meses[i] === mesSelecionado ? 'bg-[#cde2fb]/40' : ''">
@@ -456,7 +456,7 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
             </tbody>
             <tfoot>
               <tr class="border-t-2 border-grafite/20 font-semibold">
-                <td class="sticky left-0 bg-white px-5 py-2.5">TOTAL MENSAL</td>
+                <td class="sticky left-0 bg-superficie px-5 py-2.5">TOTAL MENSAL</td>
                 <td v-for="(v, i) in totaisTabela" :key="i" class="px-3 py-2.5 text-right" :class="meses[i] === mesSelecionado ? 'bg-[#cde2fb]/40' : ''">
                   {{ compacto(v) }}
                 </td>
@@ -470,13 +470,13 @@ function mostrarDica(e: MouseEvent, titulo: string, linhasDica: string[]) {
 
     <!-- detalhe: títulos que formam o valor -->
     <div v-if="detalhe" class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-12" @click.self="detalhe = null">
-      <div class="w-full max-w-5xl rounded-2xl bg-white shadow-xl">
+      <div class="w-full max-w-5xl rounded-2xl bg-superficie shadow-xl">
         <div class="flex items-start justify-between gap-4 border-b border-neutro-linha px-6 py-4">
           <div>
             <h2 class="text-lg font-semibold">{{ detalhe.titulo }}</h2>
             <p class="text-sm text-neutro-texto">
               {{ detalhe.periodo }}<span v-if="filial"> · {{ FILIAIS[filial] }}</span>
-              <template v-if="!detalhe.carregando"> · {{ detalhe.itens.length }} títulos · <strong class="text-grafite">{{ brl.format(totalDetalhe) }}</strong></template>
+              <template v-if="!detalhe.carregando"> · {{ detalhe.itens.length }} títulos · <strong class="text-tinta">{{ brl.format(totalDetalhe) }}</strong></template>
             </p>
           </div>
           <button class="rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-slate-100" @click="detalhe = null">Fechar</button>

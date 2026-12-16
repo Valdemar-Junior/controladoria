@@ -1,3 +1,126 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Cores base do sistema em variáveis: o modo escuro troca só os valores (html.dark). */
+:root {
+  --c-superficie: 255 255 255;
+  --c-tinta: 35 35 39;
+  --c-neutro-texto: 94 94 102;
+  --c-neutro-linha: 226 226 230;
+  --c-lojao-claro: 253 236 238;
+  --c-lojao-escuro: 176 0 15;
+  --c-slate-50: 248 250 252;
+  --c-slate-100: 241 245 249;
+  --c-slate-200: 226 232 240;
+  --c-slate-300: 203 213 225;
+  --c-slate-400: 148 163 184;
+  --c-slate-500: 100 116 139;
+  --c-slate-600: 71 85 105;
+  --c-slate-700: 51 65 85;
+  --c-slate-800: 30 41 59;
+  --c-slate-900: 15 23 42;
+  --c-emerald-50: 236 253 245;
+  --c-emerald-200: 167 243 208;
+  --c-emerald-700: 4 120 87;
+  --c-emerald-800: 6 95 70;
+  --c-emerald-900: 6 78 59;
+  --c-amber-50: 255 251 235;
+  --c-amber-200: 253 230 138;
+  --c-amber-300: 252 211 77;
+  --c-amber-400: 251 191 36;
+  --c-amber-700: 180 83 9;
+  --c-amber-800: 146 64 14;
+  --c-amber-900: 120 53 15;
+  --c-orange-50: 255 247 237;
+  --c-orange-200: 254 215 170;
+  --c-orange-800: 154 52 18;
+  --c-red-50: 254 242 242;
+  --c-red-200: 254 202 202;
+  --c-sky-50: 240 249 255;
+  --c-sky-200: 186 230 253;
+  --c-sky-900: 12 74 110;
+}
+
+html.dark {
+  color-scheme: dark;
+  --c-superficie: 29 29 38;
+  --c-tinta: 241 241 245;
+  --c-neutro-texto: 198 198 212;
+  --c-neutro-linha: 63 63 77;
+  --c-lojao-claro: 70 22 28;
+  --c-lojao-escuro: 239 68 68;
+  --c-slate-50: 17 17 23;
+  --c-slate-100: 38 38 47;
+  --c-slate-200: 50 50 61;
+  --c-slate-300: 77 77 94;
+  --c-slate-400: 110 110 128;
+  --c-slate-500: 150 150 165;
+  --c-slate-600: 180 180 195;
+  --c-slate-700: 205 205 215;
+  --c-slate-800: 228 228 235;
+  --c-slate-900: 245 245 250;
+  --c-emerald-50: 8 42 32;
+  --c-emerald-200: 22 90 66;
+  --c-emerald-700: 52 211 153;
+  --c-emerald-800: 110 231 183;
+  --c-emerald-900: 167 243 208;
+  --c-amber-50: 48 36 8;
+  --c-amber-200: 120 88 20;
+  --c-amber-300: 150 110 25;
+  --c-amber-400: 251 191 36;
+  --c-amber-700: 252 211 77;
+  --c-amber-800: 253 230 138;
+  --c-amber-900: 254 243 199;
+  --c-orange-50: 52 28 12;
+  --c-orange-200: 124 60 20;
+  --c-orange-800: 253 186 116;
+  --c-red-50: 62 18 20;
+  --c-red-200: 127 29 29;
+  --c-sky-50: 12 35 50;
+  --c-sky-200: 20 80 110;
+  --c-sky-900: 186 230 253;
+}
+
+/* PDF e impressão saem sempre no modo claro */
+@media print {
+  html.dark {
+    color-scheme: light;
+  --c-superficie: 255 255 255;
+  --c-tinta: 35 35 39;
+  --c-neutro-texto: 94 94 102;
+  --c-neutro-linha: 226 226 230;
+  --c-lojao-claro: 253 236 238;
+  --c-lojao-escuro: 176 0 15;
+  --c-slate-50: 248 250 252;
+  --c-slate-100: 241 245 249;
+  --c-slate-200: 226 232 240;
+  --c-slate-300: 203 213 225;
+  --c-slate-400: 148 163 184;
+  --c-slate-500: 100 116 139;
+  --c-slate-600: 71 85 105;
+  --c-slate-700: 51 65 85;
+  --c-slate-800: 30 41 59;
+  --c-slate-900: 15 23 42;
+  --c-emerald-50: 236 253 245;
+  --c-emerald-200: 167 243 208;
+  --c-emerald-700: 4 120 87;
+  --c-emerald-800: 6 95 70;
+  --c-emerald-900: 6 78 59;
+  --c-amber-50: 255 251 235;
+  --c-amber-200: 253 230 138;
+  --c-amber-300: 252 211 77;
+  --c-amber-400: 251 191 36;
+  --c-amber-700: 180 83 9;
+  --c-amber-800: 146 64 14;
+  --c-amber-900: 120 53 15;
+  --c-orange-50: 255 247 237;
+  --c-orange-200: 254 215 170;
+  --c-orange-800: 154 52 18;
+  --c-red-50: 254 242 242;
+  --c-red-200: 254 202 202;
+  --c-sky-50: 240 249 255;
+  --c-sky-200: 186 230 253;
+  --c-sky-900: 12 74 110;
+  }
+}

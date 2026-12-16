@@ -40,7 +40,7 @@ async function entrar() {
 </script>
 
 <template>
-  <div class="min-h-dvh bg-white font-sans text-grafite lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(26rem,1fr)]">
+  <div class="min-h-dvh bg-superficie font-sans text-tinta lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(26rem,1fr)]">
     <!-- Arte da Controladoria -->
     <aside class="relative overflow-hidden bg-grafite" aria-hidden="true">
       <!-- fundo: a mesma arte, ampliada e desfocada, para preencher qualquer proporção de tela -->
@@ -106,7 +106,7 @@ async function entrar() {
               >
               <button
                 type="button"
-                class="absolute inset-y-0 right-0 mt-2 rounded-r-xl px-4 text-sm font-medium text-neutro-texto hover:text-grafite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lojao/40"
+                class="absolute inset-y-0 right-0 mt-2 rounded-r-xl px-4 text-sm font-medium text-neutro-texto hover:text-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lojao/40"
                 :aria-pressed="mostrarSenha"
                 @click="mostrarSenha = !mostrarSenha"
               >
@@ -142,7 +142,7 @@ async function entrar() {
 
 <style scoped>
 .campo {
-  @apply mt-2 block h-12 w-full rounded-xl border border-neutro-linha bg-white px-4 text-[1rem] text-grafite
+  @apply mt-2 block h-12 w-full rounded-xl border border-neutro-linha bg-superficie px-4 text-[1rem] text-tinta
     placeholder:text-neutro-texto/60 transition-[border-color,box-shadow]
     focus:border-lojao focus:outline-none focus:ring-4 focus:ring-lojao/15;
 }

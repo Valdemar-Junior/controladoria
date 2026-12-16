@@ -237,20 +237,20 @@ const rodape = computed(() => `${dm(periodo.value.de)} a ${dma(periodo.value.ate
     <!-- controles (não saem no PDF) -->
     <div class="mb-5 flex flex-wrap items-center gap-2 text-sm print:hidden">
       <h1 class="mr-4 text-2xl font-semibold">Relatórios</h1>
-      <div class="flex rounded-lg border border-neutro-linha bg-white p-0.5">
-        <NuxtLink to="/relatorios" class="rounded-md px-3 py-1.5 font-medium text-neutro-texto hover:text-grafite">Semanal / Mensal</NuxtLink>
+      <div class="flex rounded-lg border border-neutro-linha bg-superficie p-0.5">
+        <NuxtLink to="/relatorios" class="rounded-md px-3 py-1.5 font-medium text-neutro-texto hover:text-tinta">Semanal / Mensal</NuxtLink>
         <span class="rounded-md bg-lojao-claro px-3 py-1.5 font-medium text-lojao-escuro">Fechamento mensal</span>
       </div>
-      <div class="flex items-center rounded-lg border border-neutro-linha bg-white">
-        <button class="px-3 py-2 text-neutro-texto hover:text-grafite" aria-label="Mês anterior" @click="andar(-1)">‹</button>
+      <div class="flex items-center rounded-lg border border-neutro-linha bg-superficie">
+        <button class="px-3 py-2 text-neutro-texto hover:text-tinta" aria-label="Mês anterior" @click="andar(-1)">‹</button>
         <span class="min-w-56 text-center font-semibold capitalize">{{ tituloMes }} · {{ dm(periodo.de) }} a {{ dma(periodo.ate) }}</span>
-        <button class="px-3 py-2 text-neutro-texto hover:text-grafite" aria-label="Próximo mês" @click="andar(1)">›</button>
+        <button class="px-3 py-2 text-neutro-texto hover:text-tinta" aria-label="Próximo mês" @click="andar(1)">›</button>
       </div>
       <button class="ml-auto rounded-lg bg-lojao px-4 py-2 font-semibold text-white hover:bg-lojao-escuro" @click="imprimir">Baixar PDF</button>
     </div>
 
     <p v-if="erro" class="mb-4 rounded-lg bg-lojao-claro px-4 py-3 text-sm text-lojao-escuro print:hidden">{{ erro }}</p>
-    <div v-if="carregando" class="rounded-xl border border-neutro-linha bg-white px-4 py-16 text-center text-neutro-texto print:hidden">Carregando…</div>
+    <div v-if="carregando" class="rounded-xl border border-neutro-linha bg-superficie px-4 py-16 text-center text-neutro-texto print:hidden">Carregando…</div>
 
     <template v-else-if="!erro">
       <p v-if="avisos.semFoto || avisos.emAndamento" class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 print:hidden">
@@ -427,13 +427,13 @@ const rodape = computed(() => `${dm(periodo.value.de)} a ${dma(periodo.value.ate
 </template>
 
 <style scoped>
-.folha { @apply relative mb-6 flex min-h-[210mm] flex-col rounded-xl bg-white px-[14mm] pb-[18mm] pt-[12mm] shadow-sm ring-1 ring-neutro-linha; }
+.folha { @apply relative mb-6 flex min-h-[210mm] flex-col rounded-xl bg-superficie px-[14mm] pb-[18mm] pt-[12mm] shadow-sm ring-1 ring-neutro-linha; }
 .folha-livre { min-height: auto; }
 .marca { @apply text-xs font-bold tracking-wide text-lojao-escuro; }
-.titulo-grande { @apply mt-8 text-5xl font-extrabold tracking-tight text-grafite; }
-.titulo { @apply mt-2 text-3xl font-bold tracking-tight text-grafite; }
+.titulo-grande { @apply mt-8 text-5xl font-extrabold tracking-tight text-tinta; }
+.titulo { @apply mt-2 text-3xl font-bold tracking-tight text-tinta; }
 .subtitulo { @apply mt-1 text-sm text-neutro-texto; }
-.cartao { @apply flex flex-col rounded-2xl bg-slate-200 px-5 py-4 text-grafite; }
+.cartao { @apply flex flex-col rounded-2xl bg-slate-200 px-5 py-4 text-tinta; }
 .cartao span { @apply text-xs font-bold uppercase tracking-wide; }
 .cartao strong { @apply mt-1 text-2xl font-bold tabular-nums; }
 .cartao-escuro { @apply bg-grafite text-white; }

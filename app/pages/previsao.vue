@@ -294,29 +294,29 @@ function rotuloSituacao(l: Linha) {
     </div>
 
     <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
-      <div class="flex rounded-lg border border-neutro-linha bg-white p-0.5">
+      <div class="flex rounded-lg border border-neutro-linha bg-superficie p-0.5">
         <button
           v-for="m in (['semana', 'mes'] as const)"
           :key="m"
           class="rounded-md px-3 py-1.5 font-medium"
-          :class="modo === m ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-grafite'"
+          :class="modo === m ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-tinta'"
           @click="modo = m"
         >
           {{ m === 'semana' ? 'Semana' : 'Mês' }}
         </button>
       </div>
-      <div class="flex items-center rounded-lg border border-neutro-linha bg-white">
-        <button class="px-3 py-2 text-neutro-texto hover:text-grafite" aria-label="Anterior" @click="andar(-1)">‹</button>
+      <div class="flex items-center rounded-lg border border-neutro-linha bg-superficie">
+        <button class="px-3 py-2 text-neutro-texto hover:text-tinta" aria-label="Anterior" @click="andar(-1)">‹</button>
         <span class="min-w-48 text-center font-semibold">{{ rotuloPeriodo }}</span>
-        <button class="px-3 py-2 text-neutro-texto hover:text-grafite" aria-label="Próximo" @click="andar(1)">›</button>
+        <button class="px-3 py-2 text-neutro-texto hover:text-tinta" aria-label="Próximo" @click="andar(1)">›</button>
       </div>
-      <button class="rounded-lg px-3 py-2 font-medium text-neutro-texto hover:bg-white hover:text-grafite" @click="voltarParaHoje">Hoje</button>
-      <div class="ml-auto flex rounded-lg border border-neutro-linha bg-white p-0.5">
+      <button class="rounded-lg px-3 py-2 font-medium text-neutro-texto hover:bg-superficie hover:text-tinta" @click="voltarParaHoje">Hoje</button>
+      <div class="ml-auto flex rounded-lg border border-neutro-linha bg-superficie p-0.5">
         <button
           v-for="(nome, id) in { 0: 'Todas', ...FILIAIS }"
           :key="id"
           class="rounded-md px-3 py-1.5 font-medium"
-          :class="filial === Number(id) ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-grafite'"
+          :class="filial === Number(id) ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-tinta'"
           @click="filial = Number(id)"
         >
           {{ nome }}
@@ -325,7 +325,7 @@ function rotuloSituacao(l: Linha) {
     </div>
 
     <p v-if="erro" class="mb-4 rounded-lg bg-lojao-claro px-4 py-3 text-sm text-lojao-escuro">{{ erro }}</p>
-    <div v-if="carregando" class="rounded-xl border border-neutro-linha bg-white px-4 py-16 text-center text-neutro-texto">Carregando…</div>
+    <div v-if="carregando" class="rounded-xl border border-neutro-linha bg-superficie px-4 py-16 text-center text-neutro-texto">Carregando…</div>
 
     <template v-else-if="!erro">
       <!-- de onde vem a previsão -->
@@ -347,7 +347,7 @@ function rotuloSituacao(l: Linha) {
 
       <!-- cards -->
       <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <div class="rounded-xl border border-neutro-linha bg-white p-4">
+        <div class="rounded-xl border border-neutro-linha bg-superficie p-4">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">Previsto na foto</div>
           <div class="mt-1 text-2xl font-semibold tabular-nums">{{ compacto(total.previsto) }}</div>
           <div class="mt-2 space-y-0.5 text-xs text-neutro-texto">
@@ -364,7 +364,7 @@ function rotuloSituacao(l: Linha) {
             fora: {{ compacto(total.pagoAntes) }} já pagos antes da foto ({{ total.qtdPagoAntes }})
           </div>
         </div>
-        <div class="rounded-xl border border-neutro-linha bg-white p-4">
+        <div class="rounded-xl border border-neutro-linha bg-superficie p-4">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">Pago</div>
           <div class="mt-1 text-2xl font-semibold tabular-nums">{{ compacto(total.pago) }}</div>
           <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
@@ -373,7 +373,7 @@ function rotuloSituacao(l: Linha) {
           <div class="mt-1 text-xs text-neutro-texto">{{ total.qtdPago }} títulos · {{ pctTxt(total.pago / Math.max(total.pago + total.aPagar, 1)) }} da semana</div>
         </div>
         <button
-          class="rounded-xl border bg-white p-4 text-left hover:border-lojao"
+          class="rounded-xl border bg-superficie p-4 text-left hover:border-lojao"
           :class="total.qtdImprevistos ? 'border-red-200' : 'border-neutro-linha'"
           @click="aba = 'imprevistos'"
         >
@@ -381,7 +381,7 @@ function rotuloSituacao(l: Linha) {
           <div class="mt-1 text-2xl font-semibold tabular-nums" :class="total.qtdImprevistos ? 'text-lojao-escuro' : ''">{{ compacto(total.imprevistos) }}</div>
           <div class="mt-1 text-xs text-neutro-texto">{{ total.qtdImprevistos }} títulos que não estavam na foto</div>
         </button>
-        <button class="rounded-xl border border-neutro-linha bg-white p-4 text-left hover:border-lojao" @click="aba = 'diferenca'">
+        <button class="rounded-xl border border-neutro-linha bg-superficie p-4 text-left hover:border-lojao" @click="aba = 'diferenca'">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">Acréscimos e descontos</div>
           <div class="mt-1 text-2xl font-semibold tabular-nums">
             <span v-if="!total.qtdDiferenca">—</span>
@@ -397,7 +397,7 @@ function rotuloSituacao(l: Linha) {
             <template v-else>nenhum título mudou de valor</template>
           </div>
         </button>
-        <div class="rounded-xl border border-neutro-linha bg-white p-4">
+        <div class="rounded-xl border border-neutro-linha bg-superficie p-4">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">A pagar</div>
           <div class="mt-1 text-2xl font-semibold tabular-nums">{{ compacto(total.aPagar) }}</div>
           <div class="mt-1 text-xs text-neutro-texto">{{ total.qtdAPagar }} títulos em aberto</div>
@@ -412,7 +412,7 @@ function rotuloSituacao(l: Linha) {
         <template v-if="total.vieram"> + vieram adiados {{ compacto(total.vieram) }}</template>
         <template v-if="total.imprevistos"> + imprevistos {{ compacto(total.imprevistos) }}</template>
         <template v-if="total.acrescimos + total.descontos"> {{ total.acrescimos + total.descontos > 0 ? '+' : '−' }} diferenças {{ compacto(Math.abs(total.acrescimos + total.descontos)) }}</template>
-        = <strong class="text-grafite">{{ compacto(total.esperado) }}</strong>
+        = <strong class="text-tinta">{{ compacto(total.esperado) }}</strong>
         <span :class="total.fecha ? 'text-emerald-700' : 'text-lojao-escuro'">
           {{ total.fecha ? '✓ bate com pago + a pagar' : `≠ pago + a pagar (${compacto(total.pago + total.aPagar)})` }}
         </span>
@@ -420,7 +420,7 @@ function rotuloSituacao(l: Linha) {
 
       <div class="mb-4 grid gap-4 lg:grid-cols-5">
         <!-- semana: dia a dia -->
-        <section v-if="modo === 'semana'" class="rounded-xl border border-neutro-linha bg-white p-5 lg:col-span-3">
+        <section v-if="modo === 'semana'" class="rounded-xl border border-neutro-linha bg-superficie p-5 lg:col-span-3">
           <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
             <h2 class="font-semibold">Dia a dia</h2>
             <div class="flex gap-4 text-xs text-neutro-texto">
@@ -447,7 +447,7 @@ function rotuloSituacao(l: Linha) {
         </section>
 
         <!-- mês: semana a semana -->
-        <section v-else class="overflow-hidden rounded-xl border border-neutro-linha bg-white lg:col-span-3">
+        <section v-else class="overflow-hidden rounded-xl border border-neutro-linha bg-superficie lg:col-span-3">
           <h2 class="px-5 pb-2 pt-5 font-semibold">Semana a semana</h2>
           <table class="w-full text-sm tabular-nums">
             <thead class="bg-slate-50 text-xs uppercase tracking-wide text-neutro-texto">
@@ -477,7 +477,7 @@ function rotuloSituacao(l: Linha) {
         </section>
 
         <!-- por grupo -->
-        <section class="overflow-hidden rounded-xl border border-neutro-linha bg-white lg:col-span-2">
+        <section class="overflow-hidden rounded-xl border border-neutro-linha bg-superficie lg:col-span-2">
           <h2 class="px-5 pb-2 pt-5 font-semibold">Por grupo</h2>
           <table class="w-full text-sm tabular-nums">
             <thead class="bg-slate-50 text-xs uppercase tracking-wide text-neutro-texto">
@@ -502,7 +502,7 @@ function rotuloSituacao(l: Linha) {
       </div>
 
       <!-- títulos -->
-      <section class="overflow-hidden rounded-xl border border-neutro-linha bg-white">
+      <section class="overflow-hidden rounded-xl border border-neutro-linha bg-superficie">
         <div class="flex flex-wrap items-center gap-3 px-5 py-4">
           <h2 class="mr-2 font-semibold">Títulos</h2>
           <div class="flex flex-wrap gap-1 text-sm">
@@ -510,7 +510,7 @@ function rotuloSituacao(l: Linha) {
               v-for="a in ABAS"
               :key="a.id"
               class="rounded-md px-2.5 py-1 font-medium"
-              :class="aba === a.id ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-grafite'"
+              :class="aba === a.id ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-tinta'"
               @click="aba = a.id"
             >
               {{ a.rotulo }} <span class="tabular-nums opacity-70">{{ contagemAbas[a.id] }}</span>
@@ -526,7 +526,7 @@ function rotuloSituacao(l: Linha) {
         <div v-if="aba === 'diferenca'" class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutro-linha bg-slate-50/60 px-5 py-3 text-sm">
           <button
             class="rounded-md px-2.5 py-1 font-medium"
-            :class="faixa === 'todas' ? 'bg-white text-grafite ring-1 ring-neutro-linha' : 'text-neutro-texto hover:text-grafite'"
+            :class="faixa === 'todas' ? 'bg-superficie text-tinta ring-1 ring-neutro-linha' : 'text-neutro-texto hover:text-tinta'"
             @click="faixa = 'todas'"
           >
             Todas <span class="tabular-nums opacity-70">{{ contagemAbas.diferenca }}</span>
@@ -538,7 +538,7 @@ function rotuloSituacao(l: Linha) {
               :key="f.id"
               class="rounded-md px-2.5 py-1 font-medium"
               :class="[
-                faixa === f.id ? 'bg-white ring-1 ring-neutro-linha' : 'hover:bg-white',
+                faixa === f.id ? 'bg-superficie ring-1 ring-neutro-linha' : 'hover:bg-superficie',
                 f.rotulo.startsWith('▲') ? 'text-lojao-escuro' : 'text-emerald-700',
               ]"
               @click="faixa = f.id"

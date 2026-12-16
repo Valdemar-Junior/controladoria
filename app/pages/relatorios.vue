@@ -246,22 +246,22 @@ function imprimir() { window.print() }
     <!-- controles (não saem no PDF) -->
     <div class="mb-5 flex flex-wrap items-center gap-2 text-sm print:hidden">
       <h1 class="mr-4 text-2xl font-semibold">Relatórios</h1>
-      <div class="flex rounded-lg border border-neutro-linha bg-white p-0.5">
+      <div class="flex rounded-lg border border-neutro-linha bg-superficie p-0.5">
         <button
           v-for="t in (['semanal', 'mensal'] as const)"
           :key="t"
           class="rounded-md px-3 py-1.5 font-medium"
-          :class="tipo === t ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-grafite'"
+          :class="tipo === t ? 'bg-lojao-claro text-lojao-escuro' : 'text-neutro-texto hover:text-tinta'"
           @click="tipo = t"
         >
           {{ t === 'semanal' ? 'Semanal' : 'Mensal' }}
         </button>
-        <NuxtLink to="/fechamento" class="rounded-md px-3 py-1.5 font-medium text-neutro-texto hover:text-grafite">Fechamento mensal</NuxtLink>
+        <NuxtLink to="/fechamento" class="rounded-md px-3 py-1.5 font-medium text-neutro-texto hover:text-tinta">Fechamento mensal</NuxtLink>
       </div>
-      <div class="flex items-center rounded-lg border border-neutro-linha bg-white">
-        <button class="px-3 py-2 text-neutro-texto hover:text-grafite" aria-label="Anterior" @click="andar(-1)">‹</button>
+      <div class="flex items-center rounded-lg border border-neutro-linha bg-superficie">
+        <button class="px-3 py-2 text-neutro-texto hover:text-tinta" aria-label="Anterior" @click="andar(-1)">‹</button>
         <span class="min-w-56 text-center font-semibold">{{ titulo }}</span>
-        <button class="px-3 py-2 text-neutro-texto hover:text-grafite" aria-label="Próximo" @click="andar(1)">›</button>
+        <button class="px-3 py-2 text-neutro-texto hover:text-tinta" aria-label="Próximo" @click="andar(1)">›</button>
       </div>
       <button class="ml-auto rounded-lg bg-lojao px-4 py-2 font-semibold text-white hover:bg-lojao-escuro" @click="imprimir">
         Baixar PDF
@@ -269,7 +269,7 @@ function imprimir() { window.print() }
     </div>
 
     <p v-if="erro" class="mb-4 rounded-lg bg-lojao-claro px-4 py-3 text-sm text-lojao-escuro print:hidden">{{ erro }}</p>
-    <div v-if="carregando" class="rounded-xl border border-neutro-linha bg-white px-4 py-16 text-center text-neutro-texto print:hidden">Carregando…</div>
+    <div v-if="carregando" class="rounded-xl border border-neutro-linha bg-superficie px-4 py-16 text-center text-neutro-texto print:hidden">Carregando…</div>
 
     <template v-else-if="!erro">
       <p v-if="semanaEmAndamento || (tipo === 'mensal' && semanaPendente)" class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 print:hidden">
@@ -505,10 +505,10 @@ function imprimir() { window.print() }
 
 <style scoped>
 .pagina {
-  @apply relative mb-6 flex min-h-[297mm] flex-col rounded-xl bg-white px-[16mm] pb-[22mm] pt-[14mm] shadow-sm ring-1 ring-neutro-linha;
+  @apply relative mb-6 flex min-h-[297mm] flex-col rounded-xl bg-superficie px-[16mm] pb-[22mm] pt-[14mm] shadow-sm ring-1 ring-neutro-linha;
 }
 .cabecalho { @apply mb-6 border-b-2 border-lojao pb-4; }
-.cabecalho h2 { @apply text-3xl font-bold tracking-tight text-grafite; }
+.cabecalho h2 { @apply text-3xl font-bold tracking-tight text-tinta; }
 .cabecalho p { @apply mt-1 text-sm text-neutro-texto; }
 .secao { @apply mb-3 mt-6 text-sm font-bold uppercase tracking-wide text-lojao; }
 .cartao { @apply flex flex-col rounded-xl bg-slate-100 px-4 py-3; }

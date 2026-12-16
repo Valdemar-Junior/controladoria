@@ -218,7 +218,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fecharModais))
           { chave: 'fora', rotulo: 'Não são despesa', valor: contagem.fora },
         ] as const)"
         :key="item.chave"
-        class="rounded-xl border bg-white px-4 py-3 text-left transition"
+        class="rounded-xl border bg-superficie px-4 py-3 text-left transition"
         :class="filtroSituacao === item.chave ? 'border-lojao ring-1 ring-lojao' : 'border-neutro-linha hover:border-slate-300'"
         @click="filtroSituacao = item.chave"
       >
@@ -235,11 +235,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fecharModais))
         v-model="busca"
         type="search"
         placeholder="Buscar por código, histórico, categoria…"
-        class="min-w-64 flex-1 rounded-lg border border-neutro-linha bg-white px-3 py-2 text-sm outline-none focus:border-lojao focus:ring-1 focus:ring-lojao"
+        class="min-w-64 flex-1 rounded-lg border border-neutro-linha bg-superficie px-3 py-2 text-sm outline-none focus:border-lojao focus:ring-1 focus:ring-lojao"
       >
       <select
         v-model="filtroGrupo"
-        class="rounded-lg border border-neutro-linha bg-white px-3 py-2 text-sm outline-none focus:border-lojao"
+        class="rounded-lg border border-neutro-linha bg-superficie px-3 py-2 text-sm outline-none focus:border-lojao"
       >
         <option value="">Todos os grupos</option>
         <option v-for="g in grupos" :key="g" :value="g">{{ g }}</option>
@@ -249,7 +249,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fecharModais))
     <p v-if="erroCarga" class="mb-3 rounded-lg bg-lojao-claro px-4 py-3 text-sm text-lojao-escuro">{{ erroCarga }}</p>
 
     <!-- tabela -->
-    <div class="overflow-hidden rounded-xl border border-neutro-linha bg-white">
+    <div class="overflow-hidden rounded-xl border border-neutro-linha bg-superficie">
       <table class="w-full text-sm">
         <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-neutro-texto">
           <tr>
@@ -288,7 +288,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fecharModais))
               </span>
             </td>
             <td class="whitespace-nowrap px-4 py-3 text-right">
-              <button class="rounded-md px-2 py-1 font-medium text-grafite hover:bg-lojao-claro hover:text-lojao-escuro" @click="abrirEdicao(l)">
+              <button class="rounded-md px-2 py-1 font-medium text-tinta hover:bg-lojao-claro hover:text-lojao-escuro" @click="abrirEdicao(l)">
                 Editar
               </button>
               <button class="rounded-md px-2 py-1 font-medium text-neutro-texto hover:bg-lojao-claro hover:text-lojao-escuro" @click="paraExcluir = l">
@@ -303,7 +303,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fecharModais))
 
     <!-- modal: novo / editar -->
     <div v-if="formAberto" class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-16" @click.self="formAberto = false">
-      <form class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl" @submit.prevent="salvar">
+      <form class="w-full max-w-lg rounded-2xl bg-superficie p-6 shadow-xl" @submit.prevent="salvar">
         <h2 class="text-lg font-semibold">{{ editando === null ? 'Novo histórico' : `Editar histórico ${editando}` }}</h2>
 
         <div class="mt-5 grid grid-cols-[7rem_1fr] gap-3">
@@ -375,7 +375,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', fecharModais))
 
     <!-- modal: confirmar exclusão -->
     <div v-if="paraExcluir" class="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" @click.self="paraExcluir = null">
-      <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <div class="w-full max-w-md rounded-2xl bg-superficie p-6 shadow-xl">
         <h2 class="text-lg font-semibold">Excluir histórico {{ paraExcluir.historico_id }}?</h2>
         <p class="mt-2 text-sm text-neutro-texto">
           “{{ paraExcluir.historico_erp }}” deixa de ser classificado. As despesas com esse histórico vão aparecer como sem classificação.
