@@ -15,9 +15,8 @@ interface Item {
   fornecedor_nome: string | null
   numero_titulo: string | null
   data_vencimento: string
-  valor_nominal: number
   valor_pendente: number
-  emissao?: string | null
+  complemento?: string | null
 }
 
 const supabase = useSupabaseClient()
@@ -42,6 +41,7 @@ function andar(passo: number) { semana.value = addDias(semana.value, 7 * passo) 
 const foto = ref<{ id: number, tirada_em: string } | null>(null)
 const itens = ref<Item[]>([])
 const historicos = ref(new Map<number, string>())
+const classificacao = ref(new Map<number, string>())
 const carregando = ref(true)
 const erro = ref('')
 
@@ -57,7 +57,7 @@ async function carregar() {
   const lista: Item[] = []
   for (let i = 0; ; i += 1000) {
     const { data, error } = await supabase.from('foto_itens')
-      .select('titulo_id, filial_id, historico_id, fornecedor_nome, numero_titulo::text, data_vencimento, valor_nominal, valor_pendente')
+      .select('titulo_id, filial_id, historico_id, fornecedor_nome, numero_titulo::text, data_vencimento, valor_pendente')
       .eq('foto_id', foto.value.id)
       .gt('valor_pendente', 0)
       .gte('data_vencimento', periodo.value.de)
@@ -65,22 +65,24 @@ async function carregar() {
       .order('titulo_id')
       .range(i, i + 999)
     if (error) { erro.value = error.message; break }
-    lista.push(...(data as Item[]).map(x => ({ ...x, valor_nominal: Number(x.valor_nominal), valor_pendente: Number(x.valor_pendente) })))
+    lista.push(...(data as Item[]).map(x => ({ ...x, valor_pendente: Number(x.valor_pendente) })))
     if (data.length < 1000) break
   }
 
-  // data de emissão (vem da cópia dos títulos)
+  // complemento (vem da cópia dos títulos)
   const ids = lista.map(x => x.titulo_id)
-  const emissao = new Map<number, string | null>()
+  const complemento = new Map<number, string | null>()
   for (let i = 0; i < ids.length; i += 150) {
-    const { data } = await supabase.from('titulos_pagar').select('id, data_emissao').in('id', ids.slice(i, i + 150))
-    for (const t of data ?? []) emissao.set(t.id as number, t.data_emissao as string | null)
+    const { data } = await supabase.from('titulos_pagar').select('id, complemento').in('id', ids.slice(i, i + 150))
+    for (const t of data ?? []) complemento.set(t.id as number, t.complemento as string | null)
   }
-  lista.forEach((x) => { x.emissao = emissao.get(x.titulo_id) ?? null })
+  lista.forEach((x) => { x.complemento = complemento.get(x.titulo_id) ?? null })
 
   if (!historicos.value.size) {
-    const { data: h } = await supabase.from('de_para_historicos').select('historico_id, historico_erp')
+    const { data: h } = await supabase.from('de_para_historicos').select('historico_id, historico_erp, situacao, grupo, categoria')
     historicos.value = new Map((h ?? []).map(x => [x.historico_id as number, x.historico_erp as string]))
+    classificacao.value = new Map((h ?? []).filter(x => x.situacao === 'classificado')
+      .map(x => [x.historico_id as number, [x.grupo, x.categoria].filter(Boolean).join(' › ')]))
   }
   itens.value = lista
   carregando.value = false
@@ -101,16 +103,14 @@ const fornecedores = computed(() => {
     .map(([nome, ls]) => ({
       nome,
       itens: ls.sort((a, b) => a.data_vencimento.localeCompare(b.data_vencimento) || (a.numero_titulo ?? '').localeCompare(b.numero_titulo ?? '')),
-      nominal: ls.reduce((s, x) => s + x.valor_nominal, 0),
       pendente: ls.reduce((s, x) => s + x.valor_pendente, 0),
     }))
 })
 const totais = computed(() => {
   const venc = itens.value.filter(x => x.data_vencimento < diaFoto.value)
   const aVencer = itens.value.filter(x => x.data_vencimento >= diaFoto.value)
-  const soma = (l: Item[], k: 'valor_nominal' | 'valor_pendente') => l.reduce((s, x) => s + x[k], 0)
+  const soma = (l: Item[], k: 'valor_pendente') => l.reduce((s, x) => s + x[k], 0)
   return {
-    nominal: soma(itens.value, 'valor_nominal'),
     pendente: soma(itens.value, 'valor_pendente'),
     qtd: itens.value.length,
     vencidos: { qtd: venc.length, valor: soma(venc, 'valor_pendente') },
@@ -163,21 +163,21 @@ function imprimir() { window.print() }
         <div class="fornecedor">Cliente/Fornecedor: {{ f.nome }}</div>
         <table class="tabela">
           <thead>
-            <tr><th>Filial</th><th>Histórico</th><th>Nº Título</th><th>Emissão</th><th>Vencimento</th><th class="num">Nominal</th><th class="num">Pendente</th></tr>
+            <tr><th>Filial</th><th>Histórico</th><th>Classificação</th><th>Complemento</th><th>Nº Título</th><th>Vencimento</th><th class="num">Pendente</th></tr>
           </thead>
           <tbody>
             <tr v-for="x in f.itens" :key="x.titulo_id" :class="x.data_vencimento < diaFoto ? 'vencido' : ''">
               <td class="whitespace-nowrap">{{ x.filial_id ? (FILIAIS[x.filial_id] ?? x.filial_id) : '—' }}</td>
               <td>{{ historicos.get(x.historico_id ?? -1) ?? `Histórico ${x.historico_id}` }}</td>
+              <td>{{ classificacao.get(x.historico_id ?? -1) ?? 'sem classificação' }}</td>
+              <td>{{ x.complemento ?? '' }}</td>
               <td class="whitespace-nowrap font-mono text-[11px]">{{ x.numero_titulo ?? '—' }}</td>
-              <td class="whitespace-nowrap">{{ dma(x.emissao) }}</td>
               <td class="whitespace-nowrap">{{ dma(x.data_vencimento) }}</td>
-              <td class="num">{{ num(x.valor_nominal) }}</td>
               <td class="num">{{ num(x.valor_pendente) }}</td>
             </tr>
           </tbody>
           <tfoot>
-            <tr><td colspan="5">TOTAL</td><td class="num">{{ num(f.nominal) }}</td><td class="num">{{ num(f.pendente) }}</td></tr>
+            <tr><td colspan="6">TOTAL</td><td class="num">{{ num(f.pendente) }}</td></tr>
           </tfoot>
         </table>
       </div>
@@ -191,7 +191,6 @@ function imprimir() { window.print() }
           <tfoot><tr><td>TOTAL</td><td class="num">{{ totais.vencidos.qtd }}</td><td class="num">R$ {{ num(totais.vencidos.valor) }}</td><td class="num">{{ totais.aVencer.qtd }}</td><td class="num">R$ {{ num(totais.aVencer.valor) }}</td></tr></tfoot>
         </table>
         <div class="text-right text-sm leading-6">
-          <div>TOTAL NOMINAL A PAGAR: <strong>R$ {{ num(totais.nominal) }}</strong></div>
           <div>TOTAL PENDENTE A PAGAR: <strong>R$ {{ num(totais.pendente) }}</strong></div>
           <div>{{ totais.qtd }} títulos</div>
         </div>
