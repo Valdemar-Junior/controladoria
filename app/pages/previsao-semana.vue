@@ -17,6 +17,7 @@ interface Item {
   data_vencimento: string
   valor_pendente: number
   complemento?: string | null
+  observacao?: string | null
 }
 
 const supabase = useSupabaseClient()
@@ -69,14 +70,17 @@ async function carregar() {
     if (data.length < 1000) break
   }
 
-  // complemento (vem da cópia dos títulos)
+  // complemento e observação (vêm da cópia dos títulos)
   const ids = lista.map(x => x.titulo_id)
-  const complemento = new Map<number, string | null>()
+  const extra = new Map<number, { complemento: string | null, observacao: string | null }>()
   for (let i = 0; i < ids.length; i += 150) {
-    const { data } = await supabase.from('titulos_pagar').select('id, complemento').in('id', ids.slice(i, i + 150))
-    for (const t of data ?? []) complemento.set(t.id as number, t.complemento as string | null)
+    const { data } = await supabase.from('titulos_pagar').select('id, complemento, observacao').in('id', ids.slice(i, i + 150))
+    for (const t of data ?? []) extra.set(t.id as number, { complemento: t.complemento as string | null, observacao: t.observacao as string | null })
   }
-  lista.forEach((x) => { x.complemento = complemento.get(x.titulo_id) ?? null })
+  lista.forEach((x) => {
+    x.complemento = extra.get(x.titulo_id)?.complemento ?? null
+    x.observacao = extra.get(x.titulo_id)?.observacao ?? null
+  })
 
   if (!historicos.value.size) {
     const { data: h } = await supabase.from('de_para_historicos').select('historico_id, historico_erp, situacao, grupo, categoria')
@@ -163,7 +167,7 @@ function imprimir() { window.print() }
         <div class="fornecedor">Cliente/Fornecedor: {{ f.nome }}</div>
         <table class="tabela">
           <thead>
-            <tr><th>Filial</th><th>Histórico</th><th>Classificação</th><th>Complemento</th><th>Nº Título</th><th>Vencimento</th><th class="num">Pendente</th></tr>
+            <tr><th>Filial</th><th>Histórico</th><th>Classificação</th><th>Complemento</th><th>Observação</th><th>Nº Título</th><th>Vencimento</th><th class="num">Pendente</th></tr>
           </thead>
           <tbody>
             <tr v-for="x in f.itens" :key="x.titulo_id" :class="x.data_vencimento < diaFoto ? 'vencido' : ''">
@@ -171,13 +175,14 @@ function imprimir() { window.print() }
               <td>{{ historicos.get(x.historico_id ?? -1) ?? `Histórico ${x.historico_id}` }}</td>
               <td>{{ classificacao.get(x.historico_id ?? -1) ?? 'sem classificação' }}</td>
               <td>{{ x.complemento ?? '' }}</td>
+              <td class="max-w-[60mm]">{{ x.observacao ?? '' }}</td>
               <td class="whitespace-nowrap font-mono text-[11px]">{{ x.numero_titulo ?? '—' }}</td>
               <td class="whitespace-nowrap">{{ dma(x.data_vencimento) }}</td>
               <td class="num">{{ num(x.valor_pendente) }}</td>
             </tr>
           </tbody>
           <tfoot>
-            <tr><td colspan="6">TOTAL</td><td class="num">{{ num(f.pendente) }}</td></tr>
+            <tr><td colspan="7">TOTAL</td><td class="num">{{ num(f.pendente) }}</td></tr>
           </tfoot>
         </table>
       </div>
