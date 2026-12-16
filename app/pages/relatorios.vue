@@ -256,6 +256,7 @@ function imprimir() { window.print() }
         >
           {{ t === 'semanal' ? 'Semanal' : 'Mensal' }}
         </button>
+        <NuxtLink to="/previsao-semana" class="rounded-md px-3 py-1.5 font-medium text-neutro-texto hover:text-tinta">Previsão da semana</NuxtLink>
         <NuxtLink to="/fechamento" class="rounded-md px-3 py-1.5 font-medium text-neutro-texto hover:text-tinta">Fechamento mensal</NuxtLink>
       </div>
       <div class="flex items-center rounded-lg border border-neutro-linha bg-superficie">

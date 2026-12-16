@@ -239,6 +239,7 @@ const rodape = computed(() => `${dm(periodo.value.de)} a ${dma(periodo.value.ate
       <h1 class="mr-4 text-2xl font-semibold">Relatórios</h1>
       <div class="flex rounded-lg border border-neutro-linha bg-superficie p-0.5">
         <NuxtLink to="/relatorios" class="rounded-md px-3 py-1.5 font-medium text-neutro-texto hover:text-tinta">Semanal / Mensal</NuxtLink>
+        <NuxtLink to="/previsao-semana" class="rounded-md px-3 py-1.5 font-medium text-neutro-texto hover:text-tinta">Previsão da semana</NuxtLink>
         <span class="rounded-md bg-lojao-claro px-3 py-1.5 font-medium text-lojao-escuro">Fechamento mensal</span>
       </div>
       <div class="flex items-center rounded-lg border border-neutro-linha bg-superficie">
