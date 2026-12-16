@@ -33,6 +33,8 @@ const FILIAIS: Record<number, string> = { 5: 'Assú', 6: 'Depósito', 9: 'Mossor
 const NA_SEMANA: Situacao[] = ['pago', 'a_pagar', 'imprevisto', 'veio_adiado', 'sem_foto'] // conta como "desta semana" hoje
 const PREVISTO: Situacao[] = ['pago', 'a_pagar', 'cancelado', 'adiado'] // estava em aberto na foto desta semana
 const COMPARAVEL: Situacao[] = ['pago', 'a_pagar'] // na foto e ainda nesta semana: dá para medir diferença
+// vencido: estava na foto com vencimento ANTES da segunda da semana (vencido em aberto, até 30 dias)
+const vencido = (l: Linha) => PREVISTO.includes(l.situacao) && l.venc_foto !== null && l.venc_foto < l.semana
 
 // ---------- datas (sempre 'AAAA-MM-DD', sem fuso) ----------
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -147,6 +149,8 @@ function resumo(lista: Linha[]) {
     vieram: soma(lista.filter(l => l.situacao === 'veio_adiado'), l => l.valor_atual),
     semFoto: soma(lista.filter(l => l.situacao === 'sem_foto'), l => l.valor_atual),
     pagoAntes: soma(lista.filter(l => l.situacao === 'pago_antes'), l => l.valor_pago),
+    previstoVencidos: soma(previstos.filter(vencido), l => l.valor_foto ?? 0),
+    qtdVencidos: previstos.filter(vencido).length,
     qtdPagoAntes: lista.filter(l => l.situacao === 'pago_antes').length,
   }
   // conferência: previsto − saíram + entraram ± diferenças = pago + a pagar
@@ -207,6 +211,7 @@ const porGrupo = computed(() => {
 const ABAS = [
   { id: 'todos', rotulo: 'Todos' },
   { id: 'previsto', rotulo: 'Previsto' },
+  { id: 'vencidos', rotulo: 'Vencidos' },
   { id: 'pagos', rotulo: 'Pago geral' },
   { id: 'imprevistos', rotulo: 'Imprevisto' },
   { id: 'diferenca', rotulo: 'Diferenças de valor' },
@@ -230,6 +235,7 @@ function naAba(l: Linha, a: Aba) {
   switch (a) {
     case 'todos': return true
     case 'previsto': return PREVISTO.includes(l.situacao)
+    case 'vencidos': return vencido(l)
     case 'pagos': return NA_SEMANA.includes(l.situacao) && quitado(l)
     case 'imprevistos': return l.situacao === 'imprevisto'
     case 'diferenca': return Math.abs(diferenca(l)) >= 0.01
@@ -268,6 +274,7 @@ const SITUACAO: Record<Situacao, { rotulo: string, classe: string }> = {
 }
 function rotuloSituacao(l: Linha) {
   if (l.situacao === 'adiado' && l.venc_atual && l.venc_foto && l.venc_atual < l.venc_foto) return '← Antecipado'
+  if (l.situacao === 'adiado' && l.venc_atual === l.venc_foto) return '→ Não pago, foi p/ semana seguinte'
   if (l.situacao === 'a_pagar' && l.valor_pago > 0) return '⏳ Pago em parte'
   return SITUACAO[l.situacao].rotulo
 }
@@ -343,7 +350,16 @@ function rotuloSituacao(l: Linha) {
         <div class="rounded-xl border border-neutro-linha bg-white p-4">
           <div class="text-xs font-medium uppercase tracking-wide text-neutro-texto">Previsto na foto</div>
           <div class="mt-1 text-2xl font-semibold tabular-nums">{{ compacto(total.previsto) }}</div>
-          <div class="mt-1 text-xs text-neutro-texto">{{ total.qtdPrevisto }} títulos em aberto na foto</div>
+          <div class="mt-2 space-y-0.5 text-xs text-neutro-texto">
+            <div class="flex justify-between gap-2">
+              <span>Previstos da semana ({{ total.qtdPrevisto - total.qtdVencidos }})</span>
+              <span class="tabular-nums">{{ compacto(total.previsto - total.previstoVencidos) }}</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span>Vencidos ({{ total.qtdVencidos }})</span>
+              <span class="tabular-nums">{{ compacto(total.previstoVencidos) }}</span>
+            </div>
+          </div>
           <div v-if="total.qtdPagoAntes" class="mt-1 text-xs text-neutro-texto">
             fora: {{ compacto(total.pagoAntes) }} já pagos antes da foto ({{ total.qtdPagoAntes }})
           </div>

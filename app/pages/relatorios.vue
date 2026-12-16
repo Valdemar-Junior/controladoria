@@ -221,9 +221,11 @@ const SITUACAO: Record<string, string> = {
 }
 function rotuloMudanca(l: Linha) {
   if (l.situacao === 'adiado' && l.venc_atual && l.venc_foto && l.venc_atual < l.venc_foto) return 'Antecipado'
+  if (l.situacao === 'adiado' && l.venc_atual === l.venc_foto) return 'Não pago'
   return SITUACAO[l.situacao] ?? l.situacao
 }
 function detalheMudanca(l: Linha) {
+  if (l.situacao === 'adiado' && l.venc_atual === l.venc_foto) return `venceu ${dm(l.venc_foto!)}, foi para a semana seguinte`
   if (l.situacao === 'adiado') return `${dm(l.venc_foto!)} → ${l.venc_atual ? dm(l.venc_atual) : '—'}`
   if (l.situacao === 'veio_adiado') return `agora vence ${dm(l.venc_atual!)}`
   if (l.situacao === 'pago_antes') return l.data_pagamento ? `pago em ${dm(l.data_pagamento)}` : 'pago antes'
